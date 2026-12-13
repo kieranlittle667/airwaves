@@ -67,7 +67,7 @@ if wx is not None:
             layout.Add(self.pages, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
             recording_row = wx.BoxSizer(wx.HORIZONTAL)
             for label, callback in [("Start &recording…", self.start_recording),
-                                    ("Stop recording", self.stop_recording)]:
+                                    ("St&op recording", self.stop_recording)]:
                 button = wx.Button(panel, label=label)
                 button.Bind(wx.EVT_BUTTON, callback)
                 self.controls.append(button)
@@ -118,19 +118,19 @@ if wx is not None:
             p = self.analog_page
             s = wx.BoxSizer(wx.VERTICAL)
             self.device = self.field(p, s, "RTL-SDR &device", lambda: wx.Choice(p))
-            self.buttons(p, s, [("&Refresh devices", self.refresh_devices)])
-            self.region = self.field(p, s, "&Region", lambda: wx.Choice(p, choices=["Europe", "US"]))
+            self.buttons(p, s, [("Refresh devi&ces", self.refresh_devices)])
+            self.region = self.field(p, s, "Re&gion", lambda: wx.Choice(p, choices=["Europe", "US"]))
             self.region.SetSelection(0)
             self.frequency = self.field(p, s, "&Frequency (MHz)", lambda: wx.TextCtrl(p, value="87.5", style=wx.TE_PROCESS_ENTER))
             self.frequency.Bind(wx.EVT_TEXT_ENTER, self.tune)
             self.buttons(p, s, [("&Listen / tune", self.tune),
-                               ("Seek &previous", lambda e: self.seek(-1)),
+                               ("See&k previous", lambda e: self.seek(-1)),
                                ("Seek &next", lambda e: self.seek(1))])
             self.volume = self.field(p, s, "&Volume (0–100)", lambda: wx.SpinCtrl(p, min=0, max=100, initial=50))
             self.volume.Bind(wx.EVT_SPINCTRL, self.change_volume)
             self.volume.Bind(wx.EVT_TEXT, self.change_volume)
             row = wx.BoxSizer(wx.HORIZONTAL)
-            self.pause = wx.CheckBox(p, label="&Pause")
+            self.pause = wx.CheckBox(p, label="Pa&use")
             self.mute = wx.CheckBox(p, label="&Mute")
             for control in (self.pause, self.mute):
                 control.Bind(wx.EVT_CHECKBOX, self.change_audio)
@@ -139,12 +139,12 @@ if wx is not None:
             s.Add(row)
             self.buttons(p, s, [("Start &HD Radio", lambda e: self.receiver_action("hd_start")),
                                ("Return to &analog", lambda e: self.receiver_action("hd_stop"))])
-            self.hd = self.field(p, s, "HD &service", lambda: wx.Choice(p))
+            self.hd = self.field(p, s, "HD serv&ice", lambda: wx.Choice(p))
             self.hd.Bind(wx.EVT_CHOICE, self.select_hd)
             self.hd_numbers = []
             self.presets = self.field(p, s, "Saved &presets", lambda: wx.Choice(p))
             self.reload_presets()
-            self.buttons(p, s, [("Save &preset", self.save_preset), ("Listen to selected preset", self.load_preset)])
+            self.buttons(p, s, [("Sav&e preset", self.save_preset), ("Listen to selec&ted preset", self.load_preset)])
             self.metadata = self.field(p, s, "Station / radio text / signal", lambda: wx.TextCtrl(p, style=wx.TE_READONLY | wx.TE_MULTILINE))
             s.Add(wx.StaticText(p, label="Enter AM in MHz: 1.4 means 1400 kHz. HD Radio requires an FM station."),
                   0, wx.ALL, 6)
@@ -158,14 +158,14 @@ if wx is not None:
                                "Install the Airwaves DAB backend; see docs/dab-windows.md. Volume controls are on the first tab."),
                   0, wx.ALL, 6)
             self.dab_binary = self.field(p, s, "Playback &decoder", lambda: wx.TextCtrl(p, value=self.settings.get("dab_decoder", bundled_decoder("airwaves-dab-rtlsdr"))))
-            self.scanner_binary = self.field(p, s, "DAB &scanner", lambda: wx.TextCtrl(p, value=self.settings.get("dab_scanner", bundled_decoder("dab-scanner-rtlsdr"))))
+            self.scanner_binary = self.field(p, s, "DAB scann&er", lambda: wx.TextCtrl(p, value=self.settings.get("dab_scanner", bundled_decoder("dab-scanner-rtlsdr"))))
             self.buttons(p, s, [("Browse decoder", lambda e: self.browse(self.dab_binary)),
                                ("Browse scanner", lambda e: self.browse(self.scanner_binary))])
             self.channel = self.field(p, s, "Band III &channel", lambda: wx.Choice(p, choices=list(dab.CHANNELS)))
             self.channel.SetStringSelection("12B")
-            self.service = self.field(p, s, "&Service name (case sensitive)", lambda: wx.TextCtrl(p))
+            self.service = self.field(p, s, "Service &name (case sensitive)", lambda: wx.TextCtrl(p))
             self.buttons(p, s, [("Scan &Band III", self.scan_dab), ("&Play DAB / DAB+", self.play_dab)])
-            self.station_list = self.field(p, s, "Discovered &stations", lambda: wx.ListBox(p))
+            self.station_list = self.field(p, s, "Discovered s&tations", lambda: wx.ListBox(p))
             self.station_list.Bind(wx.EVT_LISTBOX, self.choose_service)
             self.station_list.Bind(wx.EVT_LISTBOX_DCLICK, self.play_dab)
             s.Add(wx.StaticText(p, label="Scanning may take several minutes. Stations can appear in batches.\n"
