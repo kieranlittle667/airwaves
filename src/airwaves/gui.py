@@ -42,6 +42,7 @@ if wx is not None:
             self.SetMinSize((650, 480))
             self.worker = concurrent.futures.ThreadPoolExecutor(max_workers=1)
             self.pending = None
+            self.focus_before = self.focus_parked = None
             self.closing = False
             self.receiver = None
             self.sdr = None
@@ -180,10 +181,21 @@ if wx is not None:
         def submit(self, function, success="Ready", done=None):
             if self.pending or self.closing:
                 return
+            # Disabling the focused control moves focus elsewhere (usually the
+            # tabs). Remember where it was so it can go back afterwards.
+            self.focus_before = wx.Window.FindFocus()
             for control in self.controls:
                 control.Disable()
+            self.focus_parked = wx.Window.FindFocus()
             self.status.ChangeValue("Working…")
             self.pending = (self.worker.submit(function), success, done)
+
+        def restore_focus(self):
+            before, parked = self.focus_before, self.focus_parked
+            self.focus_before = self.focus_parked = None
+            # Only move focus back if it is still where disabling left it.
+            if before and before.IsEnabled() and wx.Window.FindFocus() == parked:
+                before.SetFocus()
 
         def refresh_devices(self, event=None):
             def discover():
@@ -415,6 +427,7 @@ if wx is not None:
                     if not self.closing:
                         for control in self.controls:
                             control.Enable()
+                        self.restore_focus()
                     try:
                         value = future.result()
                         self.status.ChangeValue(success)
