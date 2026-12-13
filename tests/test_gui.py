@@ -87,3 +87,16 @@ def test_close_during_operation_stops_receiver_after_completion(frame):
     assert frame.closing
     finish(frame)
     assert stopped == [True]
+
+
+def test_focus_returns_to_control_after_operation(frame, wx_app):
+    frame.Show()
+    button = next(c for c in frame.controls if "Refresh" in c.GetLabel())
+    button.SetFocus()
+    wx_app.Yield()
+    if wx.Window.FindFocus() is not button:
+        pytest.skip("Window could not take focus in this session")
+    frame.submit(lambda: None)
+    assert not button.IsEnabled()
+    finish(frame)
+    assert wx.Window.FindFocus() is button
