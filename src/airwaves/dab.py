@@ -300,7 +300,8 @@ def main(argv=None):
             except queue.Empty:
                 continue
             if kind == "exit":
-                return value
+                exit_code = value
+                break
             if kind == "error":
                 print(value)
                 return 1
@@ -311,7 +312,7 @@ def main(argv=None):
             else:
                 print(value)
     except KeyboardInterrupt:
-        return 0
+        exit_code = 0
     except (OSError, ValueError) as error:
         print(error)
         return 1
@@ -320,6 +321,11 @@ def main(argv=None):
             decoder.stop()
         finally:
             recording.stop()
+    # The writer can fail while flushing the last audio blocks in stop().
+    if not recording.errors.empty():
+        print(recording.errors.get())
+        return exit_code or 1
+    return exit_code
 
 
 if __name__ == "__main__":

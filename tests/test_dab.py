@@ -133,3 +133,22 @@ def test_dab_records_before_mute_and_separates_diagnostics(tmp_path):
         assert (file.getframerate(), file.getnframes()) == (24000, 2400)
         audio = np.frombuffer(file.readframes(1), dtype="<i2")
         assert audio.tolist() == [8191, -8191]
+
+
+@pytest.mark.parametrize("decoder_code", [0, 22])
+def test_cli_reports_recording_error_during_shutdown(tmp_path, monkeypatch, capsys, decoder_code):
+    from airwaves.recording import Recording
+
+    def start(decoder, command, mode):
+        decoder.emit("exit", decoder_code)
+
+    def stop(recording):
+        if recording.active:
+            recording.errors.put(OSError("disk full"))
+            recording.path = None
+
+    monkeypatch.setattr(dab.Decoder, "start", start)
+    monkeypatch.setattr(Recording, "stop", stop)
+    result = dab.main(["12B", "Test", "--decoder", sys.executable, "--record", str(tmp_path / "test.wav")])
+    assert "disk full" in capsys.readouterr().out
+    assert result == (decoder_code or 1)
