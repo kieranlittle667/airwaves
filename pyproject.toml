@@ -10,11 +10,9 @@ dependencies = [
 	"lameenc",
 	"numpy",
 	"pyaudio",
-	# 0.4 and later need functions that the osmocom driver in the package does not have.
-	"pyrtlsdr==0.3.0",
+	# This version treats missing functions in the bundled Windows driver as optional.
+	"pyrtlsdr==0.5.2",
 	"pyrtlsdrlib; sys_platform != 'win32'",
-	# pyrtlsdr 0.3.0 imports pkg_resources, which setuptools 82 removes.
-	"setuptools<82",
 ]
 
 [project.optional-dependencies]
